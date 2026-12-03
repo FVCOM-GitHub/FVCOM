@@ -687,7 +687,7 @@ contains !------------------------------------------------------------------!
           CALL NC_READ_VAR(VAR)
 
           DO I = 1,nlag_gl
-             TBEG(I) = READ_DATETIME(tendc(i),DATE_FORMAT,TZONE,status)
+             TEND(I) = READ_DATETIME(tendc(i),DATE_FORMAT,TZONE,status)
              IF(.not.STATUS) CALL FATAL_ERROR("set lag: COULD NOT READ END TIME?")
           END DO
 
