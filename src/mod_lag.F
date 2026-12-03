@@ -432,9 +432,15 @@ contains !------------------------------------------------------------------!
 
     ! ALLOCATE GLOBAL PARTICLE ARRAY
     CALL NEW_PARTICLES(Global_Particles, nlag_gl)
-    ! SET SOME POINTERS TO THIS NEW DATA...    
-    Spnt => GLOBAL_PARTICLES%x(3)
-    Zpnt => GLOBAL_PARTICLES%zloc
+    ! CONTIGUOUS BUFFERS FOR PARTICLE I/O
+    ALLOCATE(Xpnt(nlag_gl),Ypnt(nlag_gl),LONpnt(nlag_gl),LATpnt(nlag_gl))
+    ALLOCATE(Spnt(nlag_gl),Zpnt(nlag_gl),PLpnt(nlag_gl),Gpnt(nlag_gl))
+    Xpnt = 0.0_SP
+    Ypnt = 0.0_SP
+    LONpnt = 0.0_SP
+    LATpnt = 0.0_SP
+    Spnt = 0.0_SP
+    Zpnt = 0.0_SP
 
     ! READ IN THE DATA
     IF(has_unlimited(NC_LAGSTART)) THEN
@@ -460,7 +466,6 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"lon",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: lon")
-       LONpnt => GLOBAL_PARTICLES%x(1)
        CALL NC_CONNECT_PVAR(VAR,LONpnt)
        CALL NC_READ_VAR(VAR,lag_stack)
 
@@ -468,21 +473,14 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"lat",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: lat")
-       LATpnt => GLOBAL_PARTICLES%x(2)
        CALL NC_CONNECT_PVAR(VAR,LATpnt)
        CALL NC_READ_VAR(VAR,lag_stack)
-
-       ALLOCATE(Xpnt(nlag_gl))
-       ALLOCATE(Ypnt(nlag_gl))
-       Xpnt = 0.0_SP
-       Ypnt = 0.0_SP
 
 # else
        ! PARTICLE X LOCATION
        VAR => FIND_VAR(NC_LAGSTART,"x",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: x")
-       Xpnt => GLOBAL_PARTICLES%x(1)
        CALL NC_CONNECT_PVAR(VAR,Xpnt)
        CALL NC_READ_VAR(VAR,lag_stack)
 
@@ -490,14 +488,8 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"y",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: y")
-       Ypnt => GLOBAL_PARTICLES%x(2)
        CALL NC_CONNECT_PVAR(VAR,Ypnt)
        CALL NC_READ_VAR(VAR,lag_stack)
-
-       ALLOCATE(LONpnt(nlag_gl))
-       ALLOCATE(LATpnt(nlag_gl))
-       LONpnt = 0.0_SP
-       LATpnt = 0.0_SP
 
 !---------------------------------------------------------------
 # endif
@@ -517,7 +509,6 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"pathlength",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: pathlength")
-       PLpnt => GLOBAL_PARTICLES%pathlength
        CALL NC_CONNECT_PVAR(VAR,PLpnt)
        CALL NC_READ_VAR(VAR,lag_stack)
 
@@ -541,7 +532,6 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"lon",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: lon")
-       LONpnt => GLOBAL_PARTICLES%x(1)
        CALL NC_CONNECT_PVAR(VAR,LONpnt)
        CALL NC_READ_VAR(VAR)
 
@@ -549,15 +539,8 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"lat",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: lat")
-       LATpnt => GLOBAL_PARTICLES%x(2)
        CALL NC_CONNECT_PVAR(VAR,LATpnt)
        CALL NC_READ_VAR(VAR)
-
-       ALLOCATE(Xpnt(nlag_gl))
-       ALLOCATE(Ypnt(nlag_gl))
-       Xpnt = 0.0_SP
-       Ypnt = 0.0_SP
-
 
 # else
 
@@ -565,7 +548,6 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"x",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: x")
-       Xpnt => GLOBAL_PARTICLES%x(1)
        CALL NC_CONNECT_PVAR(VAR,Xpnt)
        CALL NC_READ_VAR(VAR)
 
@@ -573,15 +555,8 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"y",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: y")
-       Ypnt => GLOBAL_PARTICLES%x(2)
        CALL NC_CONNECT_PVAR(VAR,Ypnt)
        CALL NC_READ_VAR(VAR)
-
-
-       ALLOCATE(LONpnt(nlag_gl))
-       ALLOCATE(LATpnt(nlag_gl))
-       LONpnt = 0.0_SP
-       LATpnt = 0.0_SP
 
 !---------------------------------------------------------------
 # endif
@@ -617,7 +592,6 @@ contains !------------------------------------------------------------------!
        VAR => FIND_VAR(NC_LAGSTART,"pathlength",FOUND)
        IF(.not. FOUND) CALL FATAL_ERROR&
             &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: pathlength")
-       PLpnt => GLOBAL_PARTICLES%pathlength
        CALL NC_CONNECT_PVAR(VAR,PLpnt)
        CALL NC_READ_VAR(VAR)
 
@@ -635,7 +609,6 @@ contains !------------------------------------------------------------------!
     VAR => FIND_VAR(NC_LAGSTART,"group",FOUND)
     IF(.not. FOUND) CALL FATAL_ERROR&
          &("SET_LAG: THE PARTICLE INPUT FILE DOES NOT CONTAIN THE VARIABLE: group")
-    Gpnt => GLOBAL_PARTICLES%group
     CALL NC_CONNECT_PVAR(VAR,Gpnt)
     CALL NC_READ_VAR(VAR)
 
@@ -766,6 +739,18 @@ contains !------------------------------------------------------------------!
     !------------------------------------------------------------
     !   Adjust special FVCOM setting and add particles to linked list
     !------------------------------------------------------------
+# if defined (SPHERICAL)
+    GLOBAL_PARTICLES%x(1) = LONpnt
+    GLOBAL_PARTICLES%x(2) = LATpnt
+# else
+    GLOBAL_PARTICLES%x(1) = Xpnt
+    GLOBAL_PARTICLES%x(2) = Ypnt
+# endif
+    GLOBAL_PARTICLES%x(3) = Spnt
+    GLOBAL_PARTICLES%zloc = Zpnt
+    GLOBAL_PARTICLES%pathlength = PLpnt
+    GLOBAL_PARTICLES%group = Gpnt
+
 !---------------------------------------------------------------
 # if !defined(SPHERICAL)
     ! ADJUST X,Y POSITION BY VXMIN AND VYMIN
@@ -1607,6 +1592,8 @@ contains !------------------------------------------------------------------!
 # if defined(SPHERICAL)
 !---------------------------------------------------------------
        
+       LONpnt = P_glb%x(1)
+       LATpnt = P_glb%x(2)
        IF(USE_PROJ) CALL DEGREES2METERS(LonPnt,LatPnt,PROJECTION_REFERENCE,Xpnt,Ypnt,nlag_gl)
 
 
@@ -1617,6 +1604,8 @@ contains !------------------------------------------------------------------!
           P_glb%x(2) = P_glb%x(2) + vymin
        END WHERE
 
+       Xpnt = P_glb%x(1)
+       Ypnt = P_glb%x(2)
        IF(USE_PROJ) CALL METERS2DEGREES(XPnt,YPnt,PROJECTION_REFERENCE,LonPnt,LatPnt,nlag_gl)
 
 
@@ -1625,6 +1614,10 @@ contains !------------------------------------------------------------------!
 !---------------------------------------------------------------
 
 
+       Spnt = P_glb%x(3)
+       Zpnt = P_glb%zloc
+       PLpnt = P_glb%pathlength
+       Gpnt = P_glb%group
     END IF
  
     deallocate(tmp)
