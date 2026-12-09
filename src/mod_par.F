@@ -1245,7 +1245,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   REAL(SPA), ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   REAL(SPA), ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -1460,7 +1461,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   INTEGER, ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   INTEGER, ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -1675,7 +1677,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   REAL(DP), ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   REAL(DP), ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -1890,7 +1893,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   REAL(SPA), ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   REAL(SPA), ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -2107,7 +2111,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   INTEGER, ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   INTEGER, ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -2324,7 +2329,8 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   REAL(DP), ALLOCATABLE :: RBUF(:),SBUF(:)
+!@ Siqi Li, Reproducibility@20261204
+   REAL(DP), ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -2502,7 +2508,9 @@ MODULE MOD_PAR
 !------------------------------------------------------------------------------
    LOGICAL             :: BYES,CYES
    INTEGER               ::IREQR(NPROCS),IREQS(NPROCS)
-   REAL(SP), ALLOCATABLE :: RBUF(:),SBUF(:)
+   !@ Siqi Li, Reproducibility@20261204
+   REAL(SP), ALLOCATABLE, ASYNCHRONOUS :: RBUF(:),SBUF(:)
+   REAL(SP), ALLOCATABLE :: A_LOCAL(:,:),B_LOCAL(:,:),C_LOCAL(:,:)
    INTEGER   STAT(MPI_STATUS_SIZE),ISTATR(MPI_STATUS_SIZE,NPROCS),IERR,J,N1,N2,NCNT
    INTEGER   I,IFROM,ITO,ISTAG,IRTAG,TRCV,TSND,NVARS,LBUF,LP,NMSG,INDX,LPROC,NSZE
 !------------------------------------------------------------------------------
@@ -2597,27 +2605,52 @@ MODULE MOD_PAR
    END DO
 
 
+!@ Siqi Li, Reproducibility@20261204
 !===================================================================================|
-!    LOOP OVER PROCS UNTIL A MESSAGE IS RECEIVED AND UNPACK                         |
+!    CANONICAL RANK-ORDER ACCUMULATION FOR REPRODUCIBILITY                         |
 !===================================================================================|
-   DO NMSG = 1,TRCV 
-     CALL MPI_WAITANY(TRCV,IREQR,INDX,STAT,IERR)
-     LPROC = STAT(MPI_SOURCE) +1 
-     LP    = CM(LPROC)%RCPT*NVARS*KT 
-     LBUF  = CM(LPROC)%NRCV
-     N2 = LP
-     DO J=1,KT
-       N1 = N2+1 ; N2 = N1 + LBUF -1
-       A(CM(LPROC)%RCVP(:),J) = RBUF(N1:N2) + A(CM(LPROC)%RCVP(:),J) 
-       IF(BYES)THEN
-         N1 = N2+1; N2 = N1 + LBUF -1
-         B(CM(LPROC)%RCVP(:),J) = RBUF(N1:N2) + B(CM(LPROC)%RCVP(:),J)
-       END IF
-       IF(CYES)THEN
+! Save this rank's boundary values before zeroing the accumulators.  Each shared
+! node is then summed in ascending MPI-rank order, with this rank inserted at its
+! rank position.  This avoids rank-dependent floating-point parenthesization.
+   ALLOCATE(A_LOCAL(NBN,KT))
+   IF(BYES) ALLOCATE(B_LOCAL(NBN,KT))
+   IF(CYES) ALLOCATE(C_LOCAL(NBN,KT))
+   DO J=1,KT
+     A_LOCAL(:,J) = A(BN_LOC(:),J)
+     IF(BYES) B_LOCAL(:,J) = B(BN_LOC(:),J)
+     IF(CYES) C_LOCAL(:,J) = C(BN_LOC(:),J)
+     A(BN_LOC(:),J) = 0.0_SP
+     IF(BYES) B(BN_LOC(:),J) = 0.0_SP
+     IF(CYES) C(BN_LOC(:),J) = 0.0_SP
+   END DO
+
+   TRCV = 0
+   DO LPROC=1,NPROCS
+     IF(LPROC == MYID)THEN
+       DO J=1,KT
+         A(BN_LOC(:),J) = A(BN_LOC(:),J) + A_LOCAL(:,J)
+         IF(BYES) B(BN_LOC(:),J) = B(BN_LOC(:),J) + B_LOCAL(:,J)
+         IF(CYES) C(BN_LOC(:),J) = C(BN_LOC(:),J) + C_LOCAL(:,J)
+       END DO
+     ELSE IF(CM(LPROC)%NRCV > 0)THEN
+       TRCV = TRCV + 1
+       CALL MPI_WAIT(IREQR(TRCV),STAT,IERR)
+       LP    = CM(LPROC)%RCPT*NVARS*KT
+       LBUF  = CM(LPROC)%NRCV
+       N2 = LP
+       DO J=1,KT
          N1 = N2+1 ; N2 = N1 + LBUF -1
-         C(CM(LPROC)%RCVP(:),J) = RBUF(N1:N2) + C(CM(LPROC)%RCVP(:),J) 
-       END IF
-     END DO
+         A(CM(LPROC)%RCVP(:),J) = A(CM(LPROC)%RCVP(:),J) + RBUF(N1:N2)
+         IF(BYES)THEN
+           N1 = N2+1 ; N2 = N1 + LBUF -1
+           B(CM(LPROC)%RCVP(:),J) = B(CM(LPROC)%RCVP(:),J) + RBUF(N1:N2)
+         END IF
+         IF(CYES)THEN
+           N1 = N2+1 ; N2 = N1 + LBUF -1
+           C(CM(LPROC)%RCVP(:),J) = C(CM(LPROC)%RCVP(:),J) + RBUF(N1:N2)
+         END IF
+       END DO
+     END IF
    END DO
 
 !===================================================================================|
@@ -2625,7 +2658,9 @@ MODULE MOD_PAR
 !===================================================================================|
 
    CALL MPI_WAITALL(TSND,IREQS,ISTATR,IERR)
-   DEALLOCATE(RBUF,SBUF)
+   DEALLOCATE(RBUF,SBUF,A_LOCAL)
+   IF(BYES) DEALLOCATE(B_LOCAL)
+   IF(CYES) DEALLOCATE(C_LOCAL)
 
 !===================================================================================|
 !  USE MULTIPLICITY OF NODES TO COMPUTE TRUE AVERAGE VALUE                          |

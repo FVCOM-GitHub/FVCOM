@@ -159,8 +159,10 @@
 !old:   UAF = UAF-CC_SPONGE*UAF
 !old:   VAF = VAF-CC_SPONGE*VAF
 ! ---- new: Karsten Lettmann: 2012.06.25 -------
-   UAF = UAF/(1.0_SP+CC_SPONGE*UAF**2.0_SP)
-   VAF = VAF/(1.0_SP+CC_SPONGE*VAF**2.0_SP)
+!@ Siqi Li, Reproducibility@20261204
+! Explicit multiplication avoids compiler-dependent POW vs. multiply paths.
+   UAF = UAF/(1.0_SP+CC_SPONGE*UAF*UAF)
+   VAF = VAF/(1.0_SP+CC_SPONGE*VAF*VAF)
 ! ------- end new -------------------------------
 
 
