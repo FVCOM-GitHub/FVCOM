@@ -26,7 +26,14 @@
 # $Revision$
 #/===========================================================================/
 
-include ./make.inc
+ifdef FVCOM_MAKE_INC
+  ifeq ($(wildcard $(FVCOM_MAKE_INC)),)
+    $(error FVCOM_MAKE_INC file not found: $(FVCOM_MAKE_INC))
+  endif
+  include $(FVCOM_MAKE_INC)
+else
+  include ./make.inc
+endif
 
 #-----------BEGIN MAKEFILE-------------------------------------------------
             SHELL         = /bin/sh
@@ -215,14 +222,7 @@ Makefiles::
 
 includes::
 include ./makedepends
-ifdef FVCOM_MAKE_INC
-  ifeq ($(wildcard $(FVCOM_MAKE_INC)),)
-    $(error FVCOM_MAKE_INC file not found: $(FVCOM_MAKE_INC))
-  endif
-  include $(FVCOM_MAKE_INC)
-else
-  include ./make.inc
-endif
+
 #--------------------------------------------------------------------------
 #  Debugging options
 #--------------------------------------------------------------------------
